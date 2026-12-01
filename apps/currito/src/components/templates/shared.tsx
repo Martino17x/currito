@@ -1,20 +1,29 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { SPACING_PX } from '../../data/defaults';
 import { formatRange } from '../../lib/dates';
-import { FONTS } from '../../lib/fonts';
+import { getFontCss } from '../../lib/fonts';
 import type { BasicsSection, DateRef } from '../../types/resume';
 import type { HeaderStyle, ThemeConfig } from '../../types/theme';
+import { CanvasBlock, PHOTO_BLOCK_ID, useCanvasSection } from '../preview/CanvasContext';
 
 /** Variables CSS del documento, derivadas del tema. Cambiar el tema = cambiar estos datos. */
 export function docVars(theme: ThemeConfig): CSSProperties {
   const lineHeight = theme.spacing === 'compact' ? 1.22 : theme.spacing === 'comfortable' ? 1.38 : 1.5;
   const padY = theme.spacing === 'compact' ? '9mm' : theme.spacing === 'comfortable' ? '11mm' : '14mm';
   const padX = theme.spacing === 'compact' ? '11mm' : theme.spacing === 'comfortable' ? '13mm' : '16mm';
+  const bodyFont = getFontCss(theme.fontFamily);
+  const headingFont = theme.headingFontFamily ? getFontCss(theme.headingFontFamily) : bodyFont;
   return {
-    '--doc-font': FONTS[theme.fontFamily].css,
+    '--doc-font': bodyFont,
+    '--doc-heading-font': headingFont,
     '--doc-accent': theme.accentColor,
-    '--doc-text': '#1f2430',
-    '--doc-muted': '#5b6270',
+    '--doc-primary': theme.primaryColor ?? theme.accentColor,
+    '--doc-bg': theme.mainBg ?? '#ffffff',
+    '--doc-sidebar-bg': theme.bgSidebar ?? '#f1f3f4',
+    '--doc-text': theme.mainText ?? '#1f2430',
+    '--doc-muted': theme.mutedText ?? '#5b6270',
+    '--doc-badge-bg': theme.badgeBg ?? 'rgba(30, 58, 95, 0.1)',
+    '--doc-badge-text': theme.badgeText ?? theme.primaryColor ?? theme.accentColor,
     '--doc-base-pt': `${theme.baseFontSize}pt`,
     '--doc-heading-pt': `${theme.baseFontSize * theme.headingScale}pt`,
     '--doc-name-pt': `${theme.baseFontSize * theme.headingScale * 1.35}pt`,
@@ -31,6 +40,12 @@ export function SectionTitle({ children, style }: { children: ReactNode; style: 
   }
   if (style === 'simple') {
     return <h2 className="sec-title sec-title--simple">{children}</h2>;
+  }
+  if (style === 'pill') {
+    return <h2 className="sec-title sec-title--pill">{children}</h2>;
+  }
+  if (style === 'pill-white') {
+    return <h2 className="sec-title sec-title--pill-white">{children}</h2>;
   }
   return (
     <h2 className="sec-title sec-title--bar">
@@ -91,18 +106,57 @@ export function ContactLine({ basics, theme }: { basics?: BasicsSection; theme: 
 }
 
 /**
- * Cabecera del documento: foto a la izquierda y datos (nombre, título, contacto)
- * a la derecha en la MISMA fila. Sin foto, solo el bloque de texto.
+ * Cabecera del documento: foto y datos (nombre, título, contacto) en la MISMA fila.
+ * Sin foto, solo el bloque de texto.
  */
 export function DocHeader({ basics, theme }: { basics?: BasicsSection; theme: ThemeConfig }) {
+  const variant =
+    theme.headerVariant && theme.headerVariant !== 'default'
+      ? `doc-header-grid--${theme.headerVariant}`
+      : '';
+  const { interactive, selected, style, handlers, openEditor } = useCanvasSection(basics?.id);
   return (
-    <div className="doc-header-grid">
+    <div
+      className={`doc-header-grid ${variant} ${interactive ? 'canvas-sec' : ''} ${selected ? 'canvas-sec--selected' : ''}`}
+      style={style}
+      {...handlers}
+    >
+      {selected && (
+        <div className="canvas-sec-badge">
+          <span>Encabezado / Datos</span>
+          {openEditor && (
+            <button
+              type="button"
+              className="canvas-sec-badge__btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                openEditor();
+              }}
+            >
+              Editar
+            </button>
+          )}
+        </div>
+      )}
       <div className="doc-header-main">
         <h1 className={`doc-name ${theme.nameUppercase ? 'doc-name--upper' : ''}`}>{basics?.fields.name}</h1>
         {basics?.fields.label && <div className="doc-label">{basics.fields.label}</div>}
         <ContactLine basics={basics} theme={theme} />
       </div>
-      {basics?.fields.photo && <img className="doc-photo" src={basics.fields.photo} alt="" />}
+      {basics?.fields.photo && (
+        <CanvasBlock
+          blockId={PHOTO_BLOCK_ID}
+          label="Foto de perfil"
+          editSectionId={basics.id}
+          className="doc-photo-slot"
+        >
+          <img
+            className={`doc-photo ${theme.photoStyle ? `doc-photo--${theme.photoStyle}` : ''}`}
+            src={basics.fields.photo}
+            alt=""
+          />
+        </CanvasBlock>
+      )}
     </div>
   );
 }

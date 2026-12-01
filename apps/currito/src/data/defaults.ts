@@ -1,5 +1,6 @@
 import { uid } from '../lib/id';
 import { SAMPLE_PHOTO_DATA_URL } from './samplePhoto';
+import { AVATAR_WOMAN_ADMIN } from './sampleAvatars';
 import type {
   DateRef,
   EducationItem,
@@ -534,9 +535,16 @@ export function createCommercialSampleResume(): Resume {
     id: uid(),
     documentName: 'CV Comercial de ejemplo',
     updatedAt: now(),
-    templateId: 'modern',
-    // Tema compacto + títulos subrayados: replica la densidad y el estilo del template de Candela.
-    theme: { ...DEFAULT_THEME, baseFontSize: 10, headingScale: 1.1, spacing: 'compact', headerStyle: 'underline' },
+    templateId: 'pastel',
+    theme: {
+      ...DEFAULT_THEME,
+      accentColor: '#0d9488',
+      fontFamily: 'poppins',
+      baseFontSize: 10,
+      headingScale: 1.15,
+      spacing: 'compact',
+      headerStyle: 'simple',
+    },
     sections: [
       {
         id: uid(),
@@ -551,7 +559,7 @@ export function createCommercialSampleResume(): Resume {
           location: 'Córdoba Capital, Argentina',
           linkedin: '',
           website: '',
-          photo: null,
+          photo: AVATAR_WOMAN_ADMIN,
         },
       },
       {

@@ -1,4 +1,4 @@
-import type { ThemeConfig } from './theme';
+import type { CanvasElement, SectionStyleOverride, ThemeConfig } from './theme';
 
 export type SectionType =
   | 'basics'
@@ -156,7 +156,21 @@ export type Section =
   | InterestsSection
   | CustomSection;
 
-export type TemplateId = 'modern' | 'classic' | 'minimal' | 'executive' | 'creative';
+export type TemplateId =
+  | 'modern'
+  | 'classic'
+  | 'minimal'
+  | 'executive'
+  | 'creative'
+  | 'sidebar'
+  | 'sidebar-dark'
+  | 'pastel'
+  | 'student'
+  | 'academic'
+  | 'tech'
+  | 'timeline'
+  | 'compact'
+  | 'catalog';
 
 export interface Resume {
   id: string;
@@ -165,4 +179,8 @@ export interface Resume {
   templateId: TemplateId;
   theme: ThemeConfig;
   sections: Section[];
+  /** Posición, rotación, tamaño, colores y capa (z-index) personalizados por sección. */
+  sectionStyles?: Record<string, SectionStyleOverride>;
+  /** Elementos libres superponibles (textos, imágenes y formas) sobre la hoja A4. */
+  freeElements?: CanvasElement[];
 }
