@@ -1,9 +1,8 @@
 const GEMINI_TEXT_MODELS = [
-  'gemini-3.8-flash',
-  'gemini-4-hydrogen',
   'gemini-3.5-flash',
-  'gemini-3.7-flash',
   'gemini-3.1-flash-lite',
+  'gemini-4-hydrogen',
+  'gemini-3.8-flash',
   'gemma-4-31b-it',
 ];
 
@@ -69,11 +68,25 @@ interface FetchLikeResponse {
 
 type FetchFn = (
   url: string,
-  init?: { method?: string; headers?: Record<string, string>; body?: string },
+  init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal },
 ) => Promise<FetchLikeResponse>;
 
 function getFetch(): FetchFn {
   return (globalThis as unknown as { fetch: FetchFn }).fetch;
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: { method?: string; headers?: Record<string, string>; body?: string },
+  timeoutMs: number,
+): Promise<FetchLikeResponse> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await getFetch()(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function getEnvVar(name: string): string {
@@ -132,7 +145,6 @@ export async function processGeminiRequest(
   const message = (payload.message ?? '').trim();
   const image = payload.image;
   const history = Array.isArray(payload.history) ? payload.history.slice(-6) : [];
-  const fetchFn = getFetch();
 
   if (!apiKey) {
     return { status: 503, body: { error: 'AI service not configured' } };
@@ -150,7 +162,7 @@ export async function processGeminiRequest(
     let sawQuota = false;
     for (const model of GEMINI_IMAGE_MODELS) {
       try {
-        const res = await fetchFn(
+        const res = await fetchWithTimeout(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
           {
             method: 'POST',
@@ -177,6 +189,7 @@ export async function processGeminiRequest(
               },
             }),
           },
+          22000,
         );
         if (res.status === 429) {
           sawQuota = true;
@@ -254,7 +267,7 @@ export async function processGeminiRequest(
 
   for (const model of GEMINI_TEXT_MODELS) {
     try {
-      const res = await fetchFn(
+      const res = await fetchWithTimeout(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: 'POST',
@@ -264,6 +277,7 @@ export async function processGeminiRequest(
             contents,
           }),
         },
+        9000,
       );
       if (!res.ok) continue;
       const data = (await res.json()) as {
