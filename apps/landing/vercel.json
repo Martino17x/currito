@@ -1,0 +1,6 @@
+{
+  "framework": "astro",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter currito-landing build",
+  "outputDirectory": "dist"
+}
