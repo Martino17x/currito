@@ -3,6 +3,7 @@ import { formatDateRefToJson } from './dates';
 import { uid } from './id';
 import { slugify } from './exportPdf';
 import type { DateRef, Resume, Section } from '../types/resume';
+import { ResumeSchema, TemplateIdSchema, formatZodError } from '../schemas/resume.schema';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -28,7 +29,7 @@ export interface JsonExportOptions {
   includeTheme: boolean;
 }
 
-  /** Convierte un CV de Currito al estándar JSON Resume (sin foto ni tema). */
+/** Convierte un CV de Currito al estándar JSON Resume (sin foto ni tema). */
 export function resumeToJsonResume(resume: Resume): Record<string, unknown> {
   const basics = resume.sections.find((s): s is Extract<Section, { type: 'basics' }> => s.type === 'basics');
   const summary = resume.sections.find((s): s is Extract<Section, { type: 'summary' }> => s.type === 'summary');
@@ -122,19 +123,192 @@ function dateRef(value: unknown): DateRef | null {
   return { year, month: month && month >= 1 && month <= 12 ? month : undefined };
 }
 
-function normalizeNative(json: any): Resume {
-  return {
-    id: typeof json.id === 'string' ? json.id : uid(),
-    documentName: typeof json.documentName === 'string' ? json.documentName : 'CV importado',
-    updatedAt: new Date().toISOString(),
-    templateId: json.templateId === 'classic' || json.templateId === 'minimal' ? json.templateId : 'modern',
+function sanitizeNativeSections(sections: any[]): Section[] {
+  if (!Array.isArray(sections)) return [];
+  const validSections: Section[] = [];
+  for (const s of sections) {
+    if (!s || typeof s !== 'object' || !s.type) continue;
+    const base = {
+      id: typeof s.id === 'string' && s.id ? s.id : uid(),
+      title: typeof s.title === 'string' ? s.title : '',
+      visible: typeof s.visible === 'boolean' ? s.visible : true,
+    };
+    switch (s.type) {
+      case 'basics':
+        validSections.push({
+          ...base,
+          type: 'basics',
+          title: base.title || 'Datos personales',
+          fields: {
+            name: s.fields?.name ?? '',
+            label: s.fields?.label ?? '',
+            email: s.fields?.email ?? '',
+            phone: s.fields?.phone ?? '',
+            location: s.fields?.location ?? '',
+            linkedin: s.fields?.linkedin ?? '',
+            website: s.fields?.website ?? '',
+            photo: typeof s.fields?.photo === 'string' ? s.fields.photo : null,
+          },
+        });
+        break;
+      case 'summary':
+        validSections.push({
+          ...base,
+          type: 'summary',
+          title: base.title || 'Resumen profesional',
+          text: typeof s.text === 'string' ? s.text : '',
+        });
+        break;
+      case 'experience':
+        validSections.push({
+          ...base,
+          type: 'experience',
+          title: base.title || 'Experiencia laboral',
+          items: Array.isArray(s.items)
+            ? s.items.map((i: any) => ({
+                id: typeof i?.id === 'string' && i.id ? i.id : uid(),
+                position: i?.position ?? '',
+                company: i?.company ?? '',
+                location: i?.location ?? '',
+                start: i?.start ? { year: Number(i.start.year) || new Date().getFullYear(), month: i.start.month } : null,
+                end: i?.end ? { year: Number(i.end.year) || new Date().getFullYear(), month: i.end.month } : null,
+                current: Boolean(i?.current),
+                summary: i?.summary ?? '',
+                highlights: Array.isArray(i?.highlights) ? i.highlights.filter((h: any) => typeof h === 'string') : [],
+              }))
+            : [],
+        });
+        break;
+      case 'education':
+        validSections.push({
+          ...base,
+          type: 'education',
+          title: base.title || 'Educación',
+          items: Array.isArray(s.items)
+            ? s.items.map((i: any) => ({
+                id: typeof i?.id === 'string' && i.id ? i.id : uid(),
+                degree: i?.degree ?? '',
+                institution: i?.institution ?? '',
+                location: i?.location ?? '',
+                start: i?.start ? { year: Number(i.start.year) || new Date().getFullYear(), month: i.start.month } : null,
+                end: i?.end ? { year: Number(i.end.year) || new Date().getFullYear(), month: i.end.month } : null,
+                current: Boolean(i?.current),
+                description: i?.description ?? '',
+              }))
+            : [],
+        });
+        break;
+      case 'skills':
+        validSections.push({
+          ...base,
+          type: 'skills',
+          title: base.title || 'Habilidades',
+          groups: Array.isArray(s.groups)
+            ? s.groups.map((g: any) => ({
+                id: typeof g?.id === 'string' && g.id ? g.id : uid(),
+                name: g?.name ?? '',
+                keywords: Array.isArray(g?.keywords) ? g.keywords.filter((k: any) => typeof k === 'string') : [],
+              }))
+            : [],
+        });
+        break;
+      case 'languages':
+        validSections.push({
+          ...base,
+          type: 'languages',
+          title: base.title || 'Idiomas',
+          items: Array.isArray(s.items)
+            ? s.items.map((i: any) => ({
+                id: typeof i?.id === 'string' && i.id ? i.id : uid(),
+                language: i?.language ?? '',
+                level: i?.level ?? '',
+              }))
+            : [],
+        });
+        break;
+      case 'projects':
+        validSections.push({
+          ...base,
+          type: 'projects',
+          title: base.title || 'Proyectos',
+          items: Array.isArray(s.items)
+            ? s.items.map((i: any) => ({
+                id: typeof i?.id === 'string' && i.id ? i.id : uid(),
+                name: i?.name ?? '',
+                url: i?.url ?? '',
+                start: i?.start ? { year: Number(i.start.year) || new Date().getFullYear(), month: i.start.month } : null,
+                end: i?.end ? { year: Number(i.end.year) || new Date().getFullYear(), month: i.end.month } : null,
+                current: Boolean(i?.current),
+                summary: i?.summary ?? '',
+                highlights: Array.isArray(i?.highlights) ? i.highlights.filter((h: any) => typeof h === 'string') : [],
+              }))
+            : [],
+        });
+        break;
+      case 'certificates':
+        validSections.push({
+          ...base,
+          type: 'certificates',
+          title: base.title || 'Certificaciones',
+          items: Array.isArray(s.items)
+            ? s.items.map((i: any) => ({
+                id: typeof i?.id === 'string' && i.id ? i.id : uid(),
+                name: i?.name ?? '',
+                issuer: i?.issuer ?? '',
+                date: typeof i?.date === 'string' ? i.date : '',
+              }))
+            : [],
+        });
+        break;
+      case 'interests':
+        validSections.push({
+          ...base,
+          type: 'interests',
+          title: base.title || 'Intereses',
+          items: Array.isArray(s.items) ? s.items.filter((item: any) => typeof item === 'string') : [],
+        });
+        break;
+      case 'custom':
+        validSections.push({
+          ...base,
+          type: 'custom',
+          title: base.title || 'Sección personalizada',
+          items: Array.isArray(s.items)
+            ? s.items.map((i: any) => ({
+                id: typeof i?.id === 'string' && i.id ? i.id : uid(),
+                heading: i?.heading ?? '',
+                value: i?.value ?? '',
+                url: i?.url ?? '',
+              }))
+            : [],
+        });
+        break;
+    }
+  }
+  return validSections;
+}
+
+export function normalizeNative(json: any): Resume {
+  const candidate = {
+    id: typeof json.id === 'string' && json.id ? json.id : uid(),
+    documentName: typeof json.documentName === 'string' && json.documentName ? json.documentName : (json.title || 'CV importado'),
+    updatedAt: typeof json.updatedAt === 'string' ? json.updatedAt : new Date().toISOString(),
+    templateId: (TemplateIdSchema.options as readonly string[]).includes(json.templateId)
+      ? json.templateId
+      : 'modern',
     theme: { ...DEFAULT_THEME, ...(json.theme ?? {}) },
-    sections: Array.isArray(json.sections) ? json.sections : [],
+    sections: sanitizeNativeSections(json.sections),
   };
+
+  const parsed = ResumeSchema.safeParse(candidate);
+  if (!parsed.success) {
+    throw new Error(`El archivo de CV tiene errores de estructura:\n${formatZodError(parsed.error)}`);
+  }
+  return parsed.data;
 }
 
 export function fromJsonResume(json: any): Resume {
-  const resume = createResume('CV importado');
+  const resume = createResume(json.basics?.name ? `CV de ${json.basics.name}` : 'CV importado');
   const basics = json.basics ?? {};
   const basicsSec = resume.sections.find((s): s is Extract<Section, { type: 'basics' }> => s.type === 'basics');
   const summarySec = resume.sections.find((s): s is Extract<Section, { type: 'summary' }> => s.type === 'summary');
@@ -226,18 +400,38 @@ export function fromJsonResume(json: any): Resume {
     }));
   }
 
-  return resume;
+  const parsed = ResumeSchema.safeParse(resume);
+  if (!parsed.success) {
+    throw new Error(`Error al procesar el formato JSON Resume:\n${formatZodError(parsed.error)}`);
+  }
+
+  return parsed.data;
 }
 
 export async function importResumeFile(file: File): Promise<Resume> {
-  const text = await file.text();
+  let text: string;
+  try {
+    text = await file.text();
+  } catch {
+    throw new Error('No se pudo leer el archivo seleccionado.');
+  }
+
   let json: any;
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error('El archivo no es un JSON válido.');
+    throw new Error('El archivo no contiene una sintaxis JSON válida.');
   }
-  if (Array.isArray(json?.sections)) return normalizeNative(json);
-  if (json?.basics || json?.work || json?.education || json?.skills) return fromJsonResume(json);
-  throw new Error('El archivo no parece un CV válido (formato Currito o JSON Resume).');
+
+  if (!json || typeof json !== 'object') {
+    throw new Error('El archivo JSON no contiene un objeto válido.');
+  }
+
+  if (Array.isArray(json.sections)) {
+    return normalizeNative(json);
+  }
+  if (json.basics || json.work || json.education || json.skills) {
+    return fromJsonResume(json);
+  }
+  throw new Error('El archivo no parece un CV válido (no coincide con el formato Currito ni con JSON Resume).');
 }

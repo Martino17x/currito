@@ -66,6 +66,11 @@ function ExperienceForm({ resume, section }: { resume: Resume; section: Extract<
       <ListEditor<WorkItem>
         items={section.items}
         onChange={(items) => set({ items })}
+        getItemTitle={(item) =>
+          item.position || item.company
+            ? `${item.position || 'Puesto'}${item.company ? ` • ${item.company}` : ''}`
+            : 'Nuevo empleo'
+        }
         makeItem={() => ({
           id: uid(),
           position: '',
@@ -118,6 +123,11 @@ function EducationForm({ resume, section }: { resume: Resume; section: Extract<S
       <ListEditor<EducationItem>
         items={section.items}
         onChange={(items) => set({ items })}
+        getItemTitle={(item) =>
+          item.degree || item.institution
+            ? `${item.degree || 'Título'}${item.institution ? ` • ${item.institution}` : ''}`
+            : 'Nuevo estudio'
+        }
         makeItem={() => ({
           id: uid(),
           degree: '',
@@ -166,6 +176,7 @@ function SkillsForm({ resume, section }: { resume: Resume; section: Extract<Sect
       <ListEditor<SkillGroup>
         items={section.groups}
         onChange={(groups) => set({ groups })}
+        getItemTitle={(group) => group.name || 'Grupo de habilidades'}
         makeItem={() => ({ id: uid(), name: '', keywords: [] })}
         addLabel="Agregar grupo"
         renderItem={(group, patch) => (
@@ -191,6 +202,9 @@ function LanguagesForm({ resume, section }: { resume: Resume; section: Extract<S
       <ListEditor<LanguageItem>
         items={section.items}
         onChange={(items) => set({ items })}
+        getItemTitle={(item) =>
+          item.language ? `${item.language}${item.level ? ` (${item.level})` : ''}` : 'Nuevo idioma'
+        }
         makeItem={() => ({ id: uid(), language: '', level: '' })}
         addLabel="Agregar idioma"
         renderItem={(item, patch) => (
@@ -216,6 +230,7 @@ function ProjectsForm({ resume, section }: { resume: Resume; section: Extract<Se
       <ListEditor<ProjectItem>
         items={section.items}
         onChange={(items) => set({ items })}
+        getItemTitle={(item) => item.name || 'Nuevo proyecto'}
         makeItem={() => ({
           id: uid(),
           name: '',
@@ -266,6 +281,9 @@ function CertificatesForm({ resume, section }: { resume: Resume; section: Extrac
       <ListEditor<CertificateItem>
         items={section.items}
         onChange={(items) => set({ items })}
+        getItemTitle={(item) =>
+          item.name ? `${item.name}${item.issuer ? ` • ${item.issuer}` : ''}` : 'Nueva certificación'
+        }
         makeItem={() => ({ id: uid(), name: '', issuer: '', date: '' })}
         addLabel="Agregar certificación"
         renderItem={(item, patch) => (
@@ -308,6 +326,7 @@ function CustomForm({ resume, section }: { resume: Resume; section: Extract<Sect
       <ListEditor<CustomItem>
         items={section.items}
         onChange={(items) => set({ items })}
+        getItemTitle={(item) => item.heading || 'Nuevo ítem'}
         makeItem={() => ({ id: uid(), heading: '', value: '', url: '' })}
         addLabel="Agregar ítem"
         renderItem={(item, patch) => (

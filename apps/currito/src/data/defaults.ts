@@ -9,6 +9,7 @@ import type {
   Section,
   SectionType,
   SkillGroup,
+  TemplateId,
   WorkItem,
 } from '../types/resume';
 import type { SpacingPreset, ThemeConfig } from '../types/theme';
@@ -113,12 +114,12 @@ export function createSection(type: SectionType): Section {
   }
 }
 
-export function createResume(documentName: string): Resume {
+export function createResume(documentName: string, templateId: TemplateId = 'modern'): Resume {
   return {
     id: uid(),
     documentName,
     updatedAt: now(),
-    templateId: 'modern',
+    templateId,
     theme: { ...DEFAULT_THEME },
     sections: [
       basicsSection(),
@@ -266,6 +267,7 @@ export function createSampleResume(): Resume {
       id: uid(),
       degree: 'HTML y CSS – validación universitaria',
       institution: 'Instituto Instrumenta | UTN',
+      location: '',
       start: d(2022, 6),
       end: d(2023, 1),
       current: false,
@@ -275,6 +277,7 @@ export function createSampleResume(): Resume {
       id: uid(),
       degree: 'Certificación en Diseño Gráfico',
       institution: 'Instituto Santo Domingo',
+      location: '',
       start: d(2019, 6),
       end: d(2019, 12),
       current: false,

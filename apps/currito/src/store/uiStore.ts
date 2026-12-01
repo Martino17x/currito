@@ -6,6 +6,7 @@ interface UiState {
   activeSectionId: string | null;
   showThemePanel: boolean;
   showAtsPanel: boolean;
+  showTemplateGallery: boolean;
   showPreviewMobile: boolean;
   /** Modo edición del preview: click para editar secciones + drag & drop. */
   previewEditMode: boolean;
@@ -13,6 +14,7 @@ interface UiState {
   setActiveSectionId: (id: string | null) => void;
   setShowThemePanel: (show: boolean) => void;
   setShowAtsPanel: (show: boolean) => void;
+  setShowTemplateGallery: (show: boolean) => void;
   setShowPreviewMobile: (show: boolean) => void;
   setPreviewEditMode: (show: boolean) => void;
 }
@@ -22,12 +24,14 @@ export const useUiStore = create<UiState>((set) => ({
   activeSectionId: null,
   showThemePanel: false,
   showAtsPanel: false,
+  showTemplateGallery: false,
   showPreviewMobile: false,
   previewEditMode: false,
   setZoom: (zoom) => set({ zoom }),
   setActiveSectionId: (activeSectionId) => set({ activeSectionId }),
   setShowThemePanel: (showThemePanel) => set({ showThemePanel }),
   setShowAtsPanel: (showAtsPanel) => set({ showAtsPanel }),
+  setShowTemplateGallery: (showTemplateGallery) => set({ showTemplateGallery }),
   setShowPreviewMobile: (showPreviewMobile) => set({ showPreviewMobile }),
   setPreviewEditMode: (previewEditMode) => set({ previewEditMode }),
 }));

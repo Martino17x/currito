@@ -1,25 +1,28 @@
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
+import {
+  ChevronLeft,
+  LayoutTemplate,
+  Palette,
+  ScanSearch,
+} from 'lucide-react';
 import { DEFAULT_THEME } from '../../data/defaults';
 import { useResumeStore } from '../../store/resumeStore';
 import { useUiStore } from '../../store/uiStore';
 import type { TemplateId } from '../../types/resume';
+import { getAllTemplates } from '../../templates/registry';
 import { Select } from '../ui/Select';
-import { PaletteIcon, ScanSearchIcon } from '../ui/icons';
 
 const TEMPLATE_OPTIONS: { value: string; label: string }[] = [
   { value: 'default', label: 'Predeterminada' },
-  { value: 'modern', label: 'Moderna' },
-  { value: 'classic', label: 'Clásica' },
-  { value: 'minimal', label: 'Mínima' },
-  { value: 'executive', label: 'Ejecutiva' },
-  { value: 'creative', label: 'Creativa' },
+  ...getAllTemplates().map((t) => ({
+    value: t.id,
+    label: t.badge ? `${t.name} (${t.badge})` : t.name,
+  })),
 ];
 
 export function Header() {
   const navigate = useNavigate();
   const location = useLocation();
-  // Determinístico: matchea la URL contra el patrón del editor. useParams() fuera
-  // de una <Route> hija no garantiza ver el param en todas las versiones del router.
   const match = matchPath('/cv/:resumeId', location.pathname);
   const resumeId = match?.params.resumeId;
   const resumes = useResumeStore((s) => s.resumes);
@@ -28,9 +31,8 @@ export function Header() {
   const updateTheme = useResumeStore((s) => s.updateTheme);
   const setShowThemePanel = useUiStore((s) => s.setShowThemePanel);
   const setShowAtsPanel = useUiStore((s) => s.setShowAtsPanel);
+  const setShowTemplateGallery = useUiStore((s) => s.setShowTemplateGallery);
 
-  // En la página principal el header es mínimo: solo identidad. Las herramientas
-  // de edición (selector de CV, nombre, plantilla, Tema/ATS) viven en el builder.
   const resume = resumeId ? resumes.find((r) => r.id === resumeId) : undefined;
   const isBuilder = !!resume;
 
@@ -49,7 +51,6 @@ export function Header() {
   const handleTemplateChange = (v: string) => {
     if (!resume) return;
     if (v === 'default') {
-      // Vuelve al estilo original: plantilla moderna + tema por defecto completo.
       setTemplate(resume.id, 'modern');
       updateTheme(resume.id, () => ({ ...DEFAULT_THEME }));
       return;
@@ -60,17 +61,39 @@ export function Header() {
   return (
     <header className={`app-header ${isBuilder ? 'app-header--builder' : 'app-header--list'}`}>
       <div className="header-brand">
-        <button type="button" className="logo" onClick={() => navigate('/')} title="Volver a tus CVs">
+        {isBuilder && (
+          <button
+            type="button"
+            className="btn-icon header-back-btn"
+            onClick={() => navigate('/')}
+            title="Volver a mis CVs"
+            aria-label="Volver a mis CVs"
+          >
+            <ChevronLeft size={18} />
+          </button>
+        )}
+
+        <button
+          type="button"
+          className="logo"
+          onClick={() => navigate('/')}
+          title="Currito — Editor de currículums ATS"
+        >
           <span className="logo-mark" aria-hidden="true" />
           Currito
         </button>
-        {!isBuilder && <span className="header-tagline">Editor de CV compatibles con ATS · 100% local</span>}
+        {!isBuilder && (
+          <span className="header-tagline">
+            Editor de CV compatibles con ATS · 100% local y seguro
+          </span>
+        )}
       </div>
 
       {isBuilder && (
         <>
           <span className="header-sep" aria-hidden="true" />
 
+          {/* Selector de CV rápido */}
           <Select
             className="select--sm header-cv"
             options={resumes.map((r) => ({ value: r.id, label: r.documentName || 'Sin nombre' }))}
@@ -79,6 +102,7 @@ export function Header() {
             ariaLabel="Elegí otro CV"
           />
 
+          {/* Nombre editable del documento */}
           <input
             className="doc-name-input"
             value={resume.documentName}
@@ -89,33 +113,48 @@ export function Header() {
 
           <span className="header-sep" aria-hidden="true" />
 
-          <Select
-            className="select--sm header-template"
-            options={TEMPLATE_OPTIONS}
-            value={isDefaultStyle ? 'default' : resume.templateId}
-            onChange={handleTemplateChange}
-            ariaLabel="Plantilla"
-            placeholder="Plantilla"
-          />
+          {/* Grupo de Control de Plantilla: Dropdown rápido + Botón de Galería Visual */}
+          <div className="header-template-group">
+            <Select
+              className="select--sm header-template"
+              options={TEMPLATE_OPTIONS}
+              value={isDefaultStyle ? 'default' : resume.templateId}
+              onChange={handleTemplateChange}
+              ariaLabel="Plantilla activa"
+              placeholder="Plantilla"
+            />
+            <button
+              type="button"
+              className="btn-secondary header-gallery-btn"
+              onClick={() => setShowTemplateGallery(true)}
+              title="Abrir Galería Visual de Plantillas"
+              aria-haspopup="dialog"
+            >
+              <LayoutTemplate size={14} />
+              <span className="header-btn-text">Galería</span>
+            </button>
+          </div>
 
           <div className="header-actions">
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-secondary header-action-btn"
               onClick={() => setShowThemePanel(true)}
               aria-haspopup="dialog"
+              title="Personalizar colores, tipografías y márgenes"
             >
-              <PaletteIcon width={15} height={15} />
-              Tema
+              <Palette size={15} />
+              <span>Tema</span>
             </button>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-secondary header-action-btn"
               onClick={() => setShowAtsPanel(true)}
               aria-haspopup="dialog"
+              title="Ver diagnóstico de compatibilidad ATS"
             >
-              <ScanSearchIcon width={15} height={15} />
-              ATS
+              <ScanSearch size={15} />
+              <span>ATS</span>
             </button>
           </div>
         </>

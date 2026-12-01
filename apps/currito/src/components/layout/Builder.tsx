@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useDeviceTier } from '../../hooks/useDeviceTier';
 import { exportPdf } from '../../lib/exportPdf';
 import { exportJsonResume, importResumeFile } from '../../lib/exportJson';
@@ -9,20 +10,20 @@ import { AtsPanel } from '../panels/AtsPanel';
 import { ExportJsonModal } from '../panels/ExportJsonModal';
 import { SectionsPanel } from '../panels/SectionsPanel';
 import { ThemePanel } from '../panels/ThemePanel';
+import { TemplateGalleryModal } from '../modals/TemplateGalleryModal';
 import { ResumePreview } from '../preview/ResumePreview';
-import { ZoomControls } from '../preview/ZoomControls';
-import { EyeIcon, EyeOffIcon, PencilIcon, PrinterIcon } from '../ui/icons';
+import { CanvasFloatingToolbar } from '../builder/CanvasFloatingToolbar';
+import { toast } from '../ui/Toast';
 
 export function Builder({ resume }: { resume: Resume }) {
   const { presetZoom, isCompact } = useDeviceTier();
   const zoom = useUiStore((s) => s.zoom);
   const showThemePanel = useUiStore((s) => s.showThemePanel);
   const showAtsPanel = useUiStore((s) => s.showAtsPanel);
+  const showTemplateGallery = useUiStore((s) => s.showTemplateGallery);
+  const setShowTemplateGallery = useUiStore((s) => s.setShowTemplateGallery);
   const showPreview = useUiStore((s) => s.showPreviewMobile);
   const setShowPreview = useUiStore((s) => s.setShowPreviewMobile);
-  const previewEditMode = useUiStore((s) => s.previewEditMode);
-  const setPreviewEditMode = useUiStore((s) => s.setPreviewEditMode);
-  const setActiveSectionId = useUiStore((s) => s.setActiveSectionId);
   const importResume = useResumeStore((s) => s.importResume);
   const leftRef = useRef<HTMLElement>(null);
   const [flashSections, setFlashSections] = useState(false);
@@ -31,14 +32,14 @@ export function Builder({ resume }: { resume: Resume }) {
   const [fitZoom, setFitZoom] = useState(presetZoom);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportDialog, setExportDialog] = useState<'none' | 'json'>('none');
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const handleImport = async (file: File) => {
     try {
       const imported = await importResumeFile(file);
       importResume(imported);
+      toast.success(`CV "${imported.documentName}" importado correctamente`);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'No se pudo importar el archivo.');
+      toast.error(err instanceof Error ? err.message : 'No se pudo importar el archivo.');
     }
   };
 
@@ -49,14 +50,9 @@ export function Builder({ resume }: { resume: Resume }) {
       onDone: () => setExportingPdf(false),
       onError: () => {
         setExportingPdf(false);
-        alert('No se pudo abrir el diálogo de impresión.');
+        toast.error('No se pudo abrir el diálogo de impresión.');
       },
     });
-  };
-
-  const handleEditSection = (sectionId: string) => {
-    setActiveSectionId(sectionId);
-    if (isCompact) setShowPreview(false); // en mobile: mostrar el panel de edición
   };
 
   const handleEmptyAction = () => {
@@ -88,56 +84,15 @@ export function Builder({ resume }: { resume: Resume }) {
 
   const previewColumn = (
     <section className="builder-right">
-      <div className="preview-toolbar">
-        <ZoomControls effectiveZoom={effectiveZoom} fitZoom={fitZoom} />
-        <div className="preview-toolbar-actions">
-          <button
-            type="button"
-            className={`btn-secondary btn-small ${previewEditMode ? 'btn-secondary--active' : ''}`}
-            onClick={() => setPreviewEditMode(!previewEditMode)}
-            aria-pressed={previewEditMode}
-            title="Click en una sección para editarla, arrastrá para reordenar"
-          >
-            <PencilIcon width={13} height={13} />
-            {previewEditMode ? 'Listo' : 'Editar secciones'}
-          </button>
-          <button
-            type="button"
-            className="btn-primary btn-small"
-            onClick={handleExportPdf}
-            disabled={exportingPdf}
-            title="Imprimir el CV (abre el diálogo de impresión)"
-          >
-            <PrinterIcon width={14} height={14} />
-            Imprimir
-          </button>
-          <button
-            type="button"
-            className="btn-secondary btn-small"
-            onClick={handleExportPdf}
-            disabled={exportingPdf}
-          >
-            {exportingPdf ? 'Preparando…' : 'Exportar PDF'}
-          </button>
-          <button type="button" className="btn-secondary btn-small" onClick={() => setExportDialog('json')}>
-            JSON
-          </button>
-          <button type="button" className="btn-secondary btn-small" onClick={() => fileRef.current?.click()}>
-            Importar
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".json,application/json"
-            hidden
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void handleImport(file);
-              e.target.value = '';
-            }}
-          />
-        </div>
-      </div>
+      <CanvasFloatingToolbar
+        resume={resume}
+        effectiveZoom={effectiveZoom}
+        fitZoom={fitZoom}
+        exportingPdf={exportingPdf}
+        onExportPdf={handleExportPdf}
+        onOpenJsonModal={() => setExportDialog('json')}
+        onImportFile={handleImport}
+      />
       <ResumePreview
         resume={resume}
         zoom={zoom}
@@ -145,8 +100,6 @@ export function Builder({ resume }: { resume: Resume }) {
         onOverflowChange={setPageOverflow}
         onEffectiveZoomChange={setEffectiveZoom}
         onFitReady={setFitZoom}
-        editMode={previewEditMode}
-        onEditSection={handleEditSection}
         onEmptyAction={handleEmptyAction}
       />
     </section>
@@ -162,7 +115,7 @@ export function Builder({ resume }: { resume: Resume }) {
             onClick={() => setShowPreview(!showPreview)}
             aria-pressed={showPreview}
           >
-            {showPreview ? <EyeOffIcon /> : <EyeIcon />}
+            {showPreview ? <EyeOff size={16} /> : <Eye size={16} />}
             {showPreview ? 'Ocultar vista previa' : 'Ver vista previa'}
           </button>
         </div>
@@ -180,6 +133,14 @@ export function Builder({ resume }: { resume: Resume }) {
       {!isCompact && previewColumn}
 
       {exportDialog === 'json' && <ExportJsonModal resume={resume} onClose={() => setExportDialog('none')} />}
+
+      {/* Modal de Galería Visual de Plantillas */}
+      {showTemplateGallery && (
+        <TemplateGalleryModal
+          resume={resume}
+          onClose={() => setShowTemplateGallery(false)}
+        />
+      )}
 
       {/* Paneles flotantes Tema / ATS: overlay fijo + backdrop, no dependen del layout */}
       {(showThemePanel || showAtsPanel) && (

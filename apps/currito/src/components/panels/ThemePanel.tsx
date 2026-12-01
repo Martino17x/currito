@@ -1,10 +1,20 @@
+import { X } from 'lucide-react';
 import { FONTS, FONT_IDS } from '../../lib/fonts';
 import { useResumeStore } from '../../store/resumeStore';
 import { useUiStore } from '../../store/uiStore';
 import type { Resume } from '../../types/resume';
 import { ToggleField } from '../editor/fields';
 import { Select } from '../ui/Select';
-import { XIcon } from '../ui/icons';
+
+const PRESET_COLORS = [
+  { label: 'Azul Marino', value: '#1e3a5f' },
+  { label: 'Teal Currito', value: '#0f766e' },
+  { label: 'Pizarra / Slate', value: '#334155' },
+  { label: 'Verde Bosque', value: '#065f46' },
+  { label: 'Índigo Profundo', value: '#3730a3' },
+  { label: 'Borgoña / Crimson', value: '#831843' },
+  { label: 'Carbón Neutro', value: '#262626' },
+];
 
 export function ThemePanel({ resume }: { resume: Resume }) {
   const updateTheme = useResumeStore((s) => s.updateTheme);
@@ -15,24 +25,47 @@ export function ThemePanel({ resume }: { resume: Resume }) {
   return (
     <aside className="drawer">
       <div className="drawer-head">
-        <h2>Tema</h2>
-        <button type="button" className="btn-icon" onClick={() => setShowThemePanel(false)}>
-          <XIcon />
+        <h2>Tema & Apariencia</h2>
+        <button
+          type="button"
+          className="btn-icon"
+          onClick={() => setShowThemePanel(false)}
+          aria-label="Cerrar panel de tema"
+        >
+          <X size={18} />
         </button>
       </div>
       <div className="form">
-        <label className="field">
+        {/* Selector de color de acento con paleta de swatches rápidos */}
+        <div className="field">
           <span className="field-label">Color de acento</span>
+          <div className="theme-swatches" role="radiogroup" aria-label="Colores de acento predefinidos">
+            {PRESET_COLORS.map((preset) => {
+              const isSelected = t.accentColor.toLowerCase() === preset.value.toLowerCase();
+              return (
+                <button
+                  key={preset.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  title={preset.label}
+                  className={`theme-swatch ${isSelected ? 'theme-swatch--selected' : ''}`}
+                  style={{ backgroundColor: preset.value }}
+                  onClick={() => set({ accentColor: preset.value })}
+                />
+              );
+            })}
+          </div>
           <div className="color-row">
             <input
               type="color"
               value={t.accentColor}
               onChange={(e) => set({ accentColor: e.target.value })}
-              aria-label="Color de acento"
+              aria-label="Color de acento personalizado"
             />
             <span className="color-hex">{t.accentColor}</span>
           </div>
-        </label>
+        </div>
 
         <label className="field">
           <span className="field-label">Tipografía (ATS-safe)</span>

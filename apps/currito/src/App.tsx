@@ -2,17 +2,14 @@ import { useEffect } from 'react';
 import {
   BrowserRouter,
   Navigate,
-  Outlet,
   Route,
   Routes,
-  useLocation,
   useParams,
 } from 'react-router-dom';
 import { Builder } from './components/layout/Builder';
-import { Header } from './components/layout/Header';
+import { AppLayout } from './components/layout/AppLayout';
 import { ResumeList } from './components/layout/ResumeList';
 import { ensurePresets, useResumeStore } from './store/resumeStore';
-import { useUiStore } from './store/uiStore';
 
 /** Ruta del editor: busca el CV por el :resumeId de la URL. Si no existe, a la lista. */
 function BuilderRoute() {
@@ -30,21 +27,6 @@ function BuilderRoute() {
   return <Builder key={resume.id} resume={resume} />;
 }
 
-function Shell() {
-  const location = useLocation();
-  // Al cambiar de página, los paneles flotantes (Tema / ATS) se cierran.
-  useEffect(() => {
-    useUiStore.setState({ showThemePanel: false, showAtsPanel: false });
-  }, [location.pathname]);
-
-  return (
-    <div className="app">
-      <Header />
-      <Outlet />
-    </div>
-  );
-}
-
 export default function App() {
   useEffect(() => {
     // Idempotente: siembra/deduplica/migra presets y respeta borrados posteriores.
@@ -54,7 +36,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<Shell />}>
+        <Route element={<AppLayout />}>
           <Route path="/" element={<ResumeList />} />
           <Route path="/cv/:resumeId" element={<BuilderRoute />} />
           <Route path="*" element={<Navigate to="/" replace />} />

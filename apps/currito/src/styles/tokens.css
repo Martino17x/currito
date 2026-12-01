@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap');
+
 :root {
   /* App UI tokens */
   --ui-bg: #f4f5f7;
@@ -14,6 +16,14 @@
   --ui-radius: 8px;
   --ui-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.04);
   --ui-font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Canva Design System Tokens */
+  --canva-rail-width: 76px;
+  --canva-primary: #7c3aed;
+  --canva-primary-soft: #f5f3ff;
+  --canva-primary-hover: #6d28d9;
+  --canva-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+  --canva-card-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 12px 28px rgba(15, 23, 42, 0.08);
 
   /* Motion tokens (skills.sh — emilkowalski/animate) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

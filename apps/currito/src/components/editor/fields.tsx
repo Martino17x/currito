@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { MESES_CORTO } from '../../lib/dates';
 import type { DateRef } from '../../types/resume';
 import { Select } from '../ui/Select';
@@ -188,37 +189,85 @@ export function StringListEditor({
   );
 }
 
+export interface ListEditorProps<T extends { id: string }> {
+  items: T[];
+  onChange: (items: T[]) => void;
+  makeItem: () => T;
+  renderItem: (item: T, patch: (p: Partial<T>) => void) => ReactNode;
+  addLabel: string;
+  getItemTitle?: (item: T, index: number) => string;
+}
+
 export function ListEditor<T extends { id: string }>({
   items,
   onChange,
   makeItem,
   renderItem,
   addLabel,
-}: {
-  items: T[];
-  onChange: (items: T[]) => void;
-  makeItem: () => T;
-  renderItem: (item: T, patch: (p: Partial<T>) => void) => ReactNode;
-  addLabel: string;
-}) {
+  getItemTitle,
+}: ListEditorProps<T>) {
+  const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
+
+  const toggleCollapse = (id: string) => {
+    setCollapsedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleAdd = () => {
+    const newItem = makeItem();
+    onChange([...items, newItem]);
+    setCollapsedIds((prev) => ({ ...prev, [newItem.id]: false }));
+  };
+
   return (
     <div className="list-editor">
-      {items.map((item) => (
-        <div className="item-card" key={item.id}>
-          <div className="item-card-head">
-            <span className="item-card-num">◦</span>
-            <button
-              type="button"
-              className="btn-link-danger"
-              onClick={() => onChange(items.filter((x) => x.id !== item.id))}
-            >
-              Quitar
-            </button>
+      {items.map((item, index) => {
+        const isCollapsed = Boolean(collapsedIds[item.id]);
+        const title = getItemTitle ? getItemTitle(item, index) : `Ítem ${index + 1}`;
+
+        return (
+          <div
+            className={`item-card ${isCollapsed ? 'item-card--collapsed' : 'item-card--expanded'}`}
+            key={item.id}
+          >
+            <div className="item-card-head">
+              <button
+                type="button"
+                className="item-card-header-toggle"
+                onClick={() => toggleCollapse(item.id)}
+                aria-expanded={!isCollapsed}
+                title={isCollapsed ? 'Desplegar ítem' : 'Colapsar ítem'}
+              >
+                <ChevronDown
+                  size={16}
+                  className={`item-card-chevron ${isCollapsed ? '' : 'item-card-chevron--open'}`}
+                  aria-hidden="true"
+                />
+                <span className="item-card-title">{title}</span>
+              </button>
+              <div className="item-card-actions">
+                <button
+                  type="button"
+                  className="btn-link-danger"
+                  onClick={() => onChange(items.filter((x) => x.id !== item.id))}
+                  title="Eliminar este ítem"
+                  aria-label="Eliminar ítem"
+                >
+                  Quitar
+                </button>
+              </div>
+            </div>
+
+            <div className={`accordion-body ${isCollapsed ? 'accordion-body--collapsed' : ''}`}>
+              <div className="accordion-inner">
+                {renderItem(item, (patch) =>
+                  onChange(items.map((x) => (x.id === item.id ? { ...x, ...patch } : x)))
+                )}
+              </div>
+            </div>
           </div>
-          {renderItem(item, (patch) => onChange(items.map((x) => (x.id === item.id ? { ...x, ...patch } : x))))}
-        </div>
-      ))}
-      <button type="button" className="btn-secondary" onClick={() => onChange([...items, makeItem()])}>
+        );
+      })}
+      <button type="button" className="btn-secondary" onClick={handleAdd}>
         + {addLabel}
       </button>
     </div>
