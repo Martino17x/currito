@@ -1,8 +1,9 @@
 import { useRef, useState, type ChangeEvent } from 'react';
+import { CloudMediaModal } from '../ui/CloudMediaModal';
 
 const MAX_INPUT_BYTES = 5_000_000;
-const MAX_DIM = { width: 300, height: 375 };
-const JPEG_QUALITY = 0.85;
+const MAX_DIM = { width: 360, height: 450 };
+const JPEG_QUALITY = 0.88;
 
 function approxBytesFromDataUrl(dataUrl: string): number {
   const commaIdx = dataUrl.indexOf(',');
@@ -12,34 +13,42 @@ function approxBytesFromDataUrl(dataUrl: string): number {
   return Math.floor((b64.length * 3) / 4) - padding;
 }
 
+function drawResizedFromSrc(src: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onerror = () => reject(new Error('Imagen inválida o bloqueada por CORS'));
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = MAX_DIM.width;
+      canvas.height = MAX_DIM.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('Canvas no soportado'));
+        return;
+      }
+      const ratio = Math.max(MAX_DIM.width / img.width, MAX_DIM.height / img.height);
+      const w = img.width * ratio;
+      const h = img.height * ratio;
+      const x = (MAX_DIM.width - w) / 2;
+      const y = (MAX_DIM.height - h) / 2;
+      ctx.drawImage(img, x, y, w, h);
+      try {
+        resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY));
+      } catch {
+        resolve(src);
+      }
+    };
+    img.src = src;
+  });
+}
+
 function drawResized(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
     reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Imagen inválida o corrupta'));
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = MAX_DIM.width;
-        canvas.height = MAX_DIM.height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas no soportado'));
-          return;
-        }
-        // Recorte "cover": la imagen LLENA el canvas (se recorta el exceso).
-        // Antes se rellenaba con blanco el área sobrante → la foto quedaba dentro
-        // de una "card blanca" en el CV. Ahora no queda área vacía.
-        const ratio = Math.max(MAX_DIM.width / img.width, MAX_DIM.height / img.height);
-        const w = img.width * ratio;
-        const h = img.height * ratio;
-        const x = (MAX_DIM.width - w) / 2;
-        const y = (MAX_DIM.height - h) / 2;
-        ctx.drawImage(img, x, y, w, h);
-        resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY));
-      };
-      img.src = reader.result as string;
+      drawResizedFromSrc(reader.result as string).then(resolve, reject);
     };
     reader.readAsDataURL(file);
   });
@@ -49,6 +58,7 @@ export function PhotoUploader({ value, onChange }: { value: string | null; onCha
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [cloudOpen, setCloudOpen] = useState(false);
 
   const processFile = async (file: File) => {
     setError(null);
@@ -91,9 +101,17 @@ export function PhotoUploader({ value, onChange }: { value: string | null; onCha
     >
       <div className="photo-uploader-row">
         <label className="btn-secondary">
-          {value ? 'Cambiar foto' : 'Subir foto'}
+          {value ? 'Cambiar foto' : 'Subir local'}
           <input ref={inputRef} type="file" accept="image/*" onChange={handleFile} hidden />
         </label>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() => setCloudOpen(true)}
+          title="Importar foto desde Google Drive, Dropbox, OneDrive o enlace web"
+        >
+          Desde la nube
+        </button>
         {value && (
           <>
             <img className="photo-uploader-preview" src={value} alt="Vista previa" />
@@ -112,15 +130,26 @@ export function PhotoUploader({ value, onChange }: { value: string | null; onCha
       </div>
       {!value && (
         <p className="field-help">
-          También podés arrastrar y soltar una imagen acá (se recorta y optimiza sola).
+          Arrastrá una foto acá, subila desde tu equipo o importala desde Google Drive / Dropbox / OneDrive.
         </p>
       )}
       {value && (
         <p className="field-help">
-          ~{Math.round(approxBytesFromDataUrl(value) / 1024)} KB · La foto se guarda solo en este navegador.
+          ~{Math.round(approxBytesFromDataUrl(value) / 1024)} KB · Se guarda localmente en tu navegador.
         </p>
       )}
       {error && <p className="field-error">{error}</p>}
+
+      <CloudMediaModal
+        open={cloudOpen}
+        title="Importar foto de perfil (Local o Nube)"
+        onSelectImage={(src) => {
+          drawResizedFromSrc(src)
+            .then(onChange)
+            .catch(() => onChange(src));
+        }}
+        onClose={() => setCloudOpen(false)}
+      />
     </div>
   );
 }

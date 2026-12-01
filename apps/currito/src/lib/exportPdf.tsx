@@ -2,6 +2,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { TemplateRenderer } from '../components/preview/TemplateRenderer';
 import { docVars } from '../components/templates/shared';
+import { collectResumeGoogleFontUrls, ensureFontLoaded } from './fonts';
 import type { Resume } from '../types/resume';
 import templatesCssRaw from '../styles/templates.css?raw';
 
@@ -34,10 +35,14 @@ function escapeHtml(value: string): string {
  */
 export function buildStandaloneHtml(resume: Resume): string {
   const body = renderToStaticMarkup(<TemplateRenderer resume={resume} />);
+  const fontLinks = collectResumeGoogleFontUrls(resume)
+    .map((href) => `<link rel="stylesheet" href="${escapeHtml(href)}" />`)
+    .join('');
   return [
     '<!DOCTYPE html>',
     '<html lang="es"><head><meta charset="UTF-8" />',
     `<title>${escapeHtml(resume.documentName)}</title>`,
+    fontLinks,
     `<style>${templatesCssRaw}</style>`,
     `<style>${PRINT_EXTRA_CSS}</style>`,
     '</head><body>',
@@ -88,6 +93,8 @@ function teardownPrintRoot() {
  */
 export function exportPdf(resume: Resume, callbacks?: PdfCallbacks) {
   try {
+    ensureFontLoaded(resume.theme.fontFamily);
+    ensureFontLoaded(resume.theme.headingFontFamily);
     const root = ensurePrintRoot();
     root.render(
       <div className="doc-page" style={docVars(resume.theme)}>

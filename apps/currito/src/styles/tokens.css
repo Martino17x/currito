@@ -1,26 +1,41 @@
 :root {
-  /* App UI tokens */
-  --ui-bg: #f4f5f7;
+  color-scheme: light;
+  /* App UI tokens (Light — Estudio creativo moderno) */
+  --ui-bg: #f3f4fa;
   --ui-surface: #ffffff;
-  --ui-border: #e2e4e8;
-  --ui-text: #1f2430;
-  --ui-text-muted: #6b7280;
-  --ui-accent: #0f766e;
-  --ui-accent-soft: #e6f4f1;
-  --ui-accent-strong: #0b5f58;
+  --ui-surface-subtle: #f7f8fc;
+  --ui-surface-hover: #eef0f8;
+  --ui-preview-bg: #e7eaf5;
+  --ui-border: #dfe3f0;
+  --ui-text: #161b2c;
+  --ui-text-secondary: #434d64;
+  --ui-text-muted: #64708a;
+  --ui-text-disabled: #9aa3b8;
+  --ui-accent: #7c3aed;
+  --ui-accent-soft: rgba(124, 58, 237, 0.11);
+  --ui-accent-strong: #6d28d9;
+  --ui-teal: #0d9488;
+  --ui-brand-grad: linear-gradient(135deg, #7c3aed 0%, #0d9488 100%);
   --ui-danger: #dc2626;
+  --ui-danger-soft: #fef2f2;
+  --ui-danger-border: #fecaca;
   --ui-warning: #d97706;
+  --ui-warning-soft: #fffbeb;
+  --ui-info-soft: #eef2ff;
   --ui-success: #16a34a;
-  --ui-radius: 8px;
-  --ui-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.04);
-  --ui-font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --ui-badge-bg: #e8ecf8;
+  --ui-badge-text: #334155;
+  --ui-radius: 12px;
+  --ui-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ui-shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14);
+  --ui-font: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Motion tokens (skills.sh — emilkowalski/animate) */
+  /* Motion tokens */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Resume document tokens (set per-document by ThemeProvider) */
+  /* Resume document tokens (set per-document by docVars) */
   --doc-font: 'Helvetica', 'Arial', sans-serif;
   --doc-accent: #1f2430;
   --doc-text: #1f2430;
@@ -29,6 +44,37 @@
   --doc-heading-pt: 14;
   --doc-line-height: 1.45;
   --doc-spacing: 10px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  /* App UI tokens (Dark — Estudio nocturno con profundidad índigo-violeta) */
+  --ui-bg: #080c18;
+  --ui-surface: #11182b;
+  --ui-surface-subtle: #162038;
+  --ui-surface-hover: #1e2b48;
+  --ui-preview-bg: #060913;
+  --ui-border: #243252;
+  --ui-text: #f1f5f9;
+  --ui-text-secondary: #cbd5e1;
+  --ui-text-muted: #94a3b8;
+  --ui-text-disabled: #475569;
+  --ui-accent: #a78bfa;
+  --ui-accent-soft: rgba(167, 139, 250, 0.17);
+  --ui-accent-strong: #7c3aed;
+  --ui-teal: #2dd4bf;
+  --ui-brand-grad: linear-gradient(135deg, #8b5cf6 0%, #14b8a6 100%);
+  --ui-danger: #f87171;
+  --ui-danger-soft: rgba(239, 68, 68, 0.16);
+  --ui-danger-border: rgba(239, 68, 68, 0.38);
+  --ui-warning: #fbbf24;
+  --ui-warning-soft: rgba(245, 158, 11, 0.16);
+  --ui-info-soft: rgba(139, 92, 246, 0.15);
+  --ui-success: #4ade80;
+  --ui-badge-bg: #222f4d;
+  --ui-badge-text: #e2e8f0;
+  --ui-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --ui-shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.6);
 }
 
 * {

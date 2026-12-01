@@ -11,6 +11,7 @@ import {
 import { Builder } from './components/layout/Builder';
 import { Header } from './components/layout/Header';
 import { ResumeList } from './components/layout/ResumeList';
+import { AiAssistant } from './components/assistant/AiAssistant';
 import { ensurePresets, useResumeStore } from './store/resumeStore';
 import { useUiStore } from './store/uiStore';
 
@@ -41,6 +42,7 @@ function Shell() {
     <div className="app">
       <Header />
       <Outlet />
+      <AiAssistant />
     </div>
   );
 }

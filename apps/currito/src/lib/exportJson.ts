@@ -122,14 +122,35 @@ function dateRef(value: unknown): DateRef | null {
   return { year, month: month && month >= 1 && month <= 12 ? month : undefined };
 }
 
+const VALID_TEMPLATES = new Set([
+  'modern',
+  'classic',
+  'minimal',
+  'executive',
+  'creative',
+  'sidebar',
+  'sidebar-dark',
+  'pastel',
+  'student',
+  'academic',
+  'tech',
+  'timeline',
+  'compact',
+  'catalog',
+]);
+
 function normalizeNative(json: any): Resume {
   return {
     id: typeof json.id === 'string' ? json.id : uid(),
     documentName: typeof json.documentName === 'string' ? json.documentName : 'CV importado',
     updatedAt: new Date().toISOString(),
-    templateId: json.templateId === 'classic' || json.templateId === 'minimal' ? json.templateId : 'modern',
+    templateId: VALID_TEMPLATES.has(json.templateId) ? json.templateId : 'modern',
     theme: { ...DEFAULT_THEME, ...(json.theme ?? {}) },
     sections: Array.isArray(json.sections) ? json.sections : [],
+    ...(json.sectionStyles && typeof json.sectionStyles === 'object'
+      ? { sectionStyles: json.sectionStyles }
+      : {}),
+    ...(Array.isArray(json.freeElements) ? { freeElements: json.freeElements } : {}),
   };
 }
 
