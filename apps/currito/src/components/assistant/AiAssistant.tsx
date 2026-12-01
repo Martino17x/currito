@@ -5,7 +5,6 @@ import { CloudMediaModal } from '../ui/CloudMediaModal';
 import { SparklesIcon, XIcon } from '../ui/icons';
 
 const TOUR_SEEN_STORAGE = 'currito:onboarding-seen:v1';
-const ENV_GEMINI_KEY = ((import.meta.env.VITE_GEMINI_API_KEY as string | undefined) ?? '').trim();
 
 export interface TourStep {
   target: string;
@@ -70,23 +69,6 @@ interface ChatMsg {
   highlightTarget?: string;
 }
 
-const GEMINI_TEXT_MODELS = [
-  'gemini-3.8-flash',
-  'gemini-4-hydrogen',
-  'gemini-3.5-flash',
-  'gemini-3.7-flash',
-  'gemini-3.1-flash-lite',
-  'gemma-4-31b-it',
-];
-
-const GEMINI_IMAGE_MODELS = [
-  'gemini-nano-banana-2.1',
-  'gemini-3.1-flash-image',
-  'gemini-3.1-flash-image-preview',
-  'gemini-3-pro-image',
-  'gemini-2.5-flash-image',
-];
-
 /** Renderiza texto estilo Gemini/ChatGPT: párrafos limpios, negritas, listas y atajos sin mostrar ## ni **. */
 function renderInline(line: string): ReactNode[] {
   const tokens = line.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
@@ -112,7 +94,6 @@ function FormattedMessage({ text }: { text: string }) {
         const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
         if (!lines.length) return null;
 
-        // Lista con viñetas
         if (lines.every((l) => /^[-•*]\s+/.test(l))) {
           return (
             <ul key={bIdx} className="ai-list">
@@ -123,7 +104,6 @@ function FormattedMessage({ text }: { text: string }) {
           );
         }
 
-        // Lista numerada
         if (lines.every((l) => /^\d+[.)]\s+/.test(l))) {
           return (
             <ol key={bIdx} className="ai-list">
@@ -154,12 +134,6 @@ function FormattedMessage({ text }: { text: string }) {
   );
 }
 
-function splitDataUrl(dataUrl: string): { mimeType: string; data: string } | null {
-  const match = /^data:([^;]+);base64,(.+)$/.exec(dataUrl);
-  if (!match) return null;
-  return { mimeType: match[1], data: match[2] };
-}
-
 function isImageEditRequest(prompt: string): boolean {
   const q = prompt.toLowerCase();
   return /cambi|modific|poneme|ponele|ropa|traje|camisa|saco|fondo|cara|rostro|sonris|pelo|cabello|luz|ilumin|retoq|retoc|edit|vestimenta|anteojos|lentes|corbata|profesional|blanqu|mejor[aá]/.test(
@@ -178,7 +152,7 @@ function getLocalAnswer(question: string): { reply: string; highlight?: string }
   if (q.includes('drive') || q.includes('nube') || q.includes('dropbox') || q.includes('onedrive') || q.includes('importar foto')) {
     return {
       reply:
-        'Podés importar fotos desde tu computadora, Google Drive, Dropbox, OneDrive o un enlace directo tocando "Desde la nube" en Datos personales o el botón "+ Imagen" arriba de la vista previa. En los servicios de la nube vas a poder iniciar sesión con tu cuenta para elegir el archivo.',
+        'Podés importar fotos desde tu computadora, Google Drive, Dropbox, OneDrive o un enlace directo tocando "Desde la nube" en Datos personales o el botón "+ Imagen" arriba de la vista previa.',
       highlight: 'sections-panel',
     };
   }
@@ -212,166 +186,35 @@ function getLocalAnswer(question: string): { reply: string; highlight?: string }
   }
   return {
     reply:
-      'Podés editar cualquier sección desde el panel izquierdo, activar Diseño libre para mover fotos y bloques con el mouse, usar `Ctrl+Z` para deshacer cambios o adjuntarme una foto acá mismo si querés mejorarla.',
+      'Podés editar cualquier sección desde el panel izquierdo, activar Diseño libre para mover fotos y bloques con el mouse, usar `Ctrl+Z` para deshacer cambios o adjuntarme una foto acá mismo.',
     highlight: 'sections-panel',
   };
 }
 
-async function tryGeminiImageEdit(
-  apiKey: string,
-  imageDataUrl: string,
-  prompt: string,
-): Promise<{ text?: string; image?: string; quotaLimited?: boolean }> {
-  const parsed = splitDataUrl(imageDataUrl);
-  if (!parsed) return {};
-  let sawQuota = false;
-
-  for (const model of GEMINI_IMAGE_MODELS) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey.trim())}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  {
-                    text: `Editá esta fotografía de currículum respetando la identidad de la persona según esta instrucción del usuario: ${prompt}. Devolvé una imagen realista, profesional y de alta calidad.`,
-                  },
-                  {
-                    inline_data: {
-                      mime_type: parsed.mimeType,
-                      data: parsed.data,
-                    },
-                  },
-                ],
-              },
-            ],
-            generationConfig: {
-              responseModalities: ['TEXT', 'IMAGE'],
-            },
-          }),
-        },
-      );
-      if (res.status === 429) {
-        sawQuota = true;
-        continue;
-      }
-      if (!res.ok) continue;
-
-      const json = (await res.json()) as {
-        candidates?: Array<{
-          content?: {
-            parts?: Array<{
-              text?: string;
-              inlineData?: { mimeType?: string; data?: string };
-              inline_data?: { mime_type?: string; data?: string };
-            }>;
-          };
-        }>;
-      };
-      const parts = json.candidates?.[0]?.content?.parts ?? [];
-      let outText = '';
-      let outImg: string | undefined;
-      for (const p of parts) {
-        if (p.text) outText += `${p.text}\n`;
-        const inline = p.inlineData ?? p.inline_data;
-        if (inline?.data) {
-          const mime =
-            ('mimeType' in inline && inline.mimeType) ||
-            ('mime_type' in inline && inline.mime_type) ||
-            'image/png';
-          outImg = `data:${mime};base64,${inline.data}`;
-        }
-      }
-      if (outImg) {
-        return { text: outText.trim(), image: outImg };
-      }
-    } catch {
-      // probar siguiente modelo de imagen
-    }
-  }
-  return { quotaLimited: sawQuota };
+interface ServerChatResponse {
+  reply?: string;
+  highlight?: string;
+  generatedImage?: string;
+  error?: string;
 }
 
-async function askGeminiChat(
-  apiKey: string,
-  history: ChatMsg[],
-  userMessage: string,
-  attachedImage?: string,
-): Promise<{ reply: string; highlight?: string }> {
-  const systemInstruction = `Sos "Currito IA", un asistente conversacional experto integrado en Currito (estudio de currículums).
-Respondé como Gemini o ChatGPT: en español natural, claro, directo y bien redactado.
-Reglas de estilo OBLIGATORIAS:
-- NO uses encabezados markdown con signos numeral (## o ###).
-- NO llenes la respuesta de emojis ni stickers decorativos; mantené un tono limpio y profesional.
-- Podés usar párrafos cortos, negritas puntuales y listas simples con guiones solo cuando ordenen mejor la explicación.
-- Nunca menciones claves de API ni problemas de configuración interna.
-
-Conocés todas las funciones reales de Currito:
-- Atajos de teclado: Ctrl+Z (deshacer), Ctrl+Y o Ctrl+Shift+Z (rehacer), Ctrl+C / Ctrl+X / Ctrl+V (copiar, cortar y pegar elementos libres o pegar imágenes directo en la hoja), Ctrl+D (duplicar), Ctrl+P (imprimir/PDF), Ctrl+S (respaldo JSON).
-- Diseño libre: permite seleccionar, mover, rotar, escalar, cambiar fuente/tamaño/color y superponer en capas (Traer adelante / Enviar atrás) cualquier sección, la foto de perfil, el contacto y elementos libres (+ Texto, + Imagen, + Forma).
-- Tema y Diseño: más de 50 plantillas, 12 paletas de color en 1 clic (incluida Salvia Franja Lateral, Grafito Arco Derecho, Lila Pastel, Azul Acero Píldoras), 6 selectores de color, 113 tipografías con buscador y controles A- / A+.
-- Importación: fotos desde dispositivo local, portapapeles (Ctrl+V), Google Drive, Dropbox, OneDrive y URL; CVs en formato JSON de Currito o JSON Resume.
-
-Si la pregunta se relaciona con un botón de la pantalla, agregá al final en una línea aparte EXACTAMENTE uno de estos códigos:
-[HIGHLIGHT:sections-panel]
-[HIGHLIGHT:template-select]
-[HIGHLIGHT:theme-btn]
-[HIGHLIGHT:ats-btn]
-[HIGHLIGHT:export-pdf-btn]
-[HIGHLIGHT:new-cv-btn]`;
-
-  const recent = history.slice(-6).map((m) => ({
-    role: m.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: m.text }],
-  }));
-
-  const currentParts: Array<Record<string, unknown>> = [{ text: userMessage }];
-  if (attachedImage) {
-    const parsed = splitDataUrl(attachedImage);
-    if (parsed) {
-      currentParts.push({
-        inline_data: { mime_type: parsed.mimeType, data: parsed.data },
-      });
-    }
+/** Llama al endpoint seguro del servidor (/api/chat) para que la API key nunca quede expuesta en el navegador. */
+async function callServerChat(params: {
+  mode: 'chat' | 'image-edit';
+  message: string;
+  history: Array<{ role: 'assistant' | 'user'; text: string }>;
+  image?: string;
+}): Promise<ServerChatResponse> {
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  const contentType = res.headers.get('content-type') ?? '';
+  if (!res.ok || !contentType.includes('application/json')) {
+    throw new Error(`HTTP ${res.status}`);
   }
-
-  const contents = [...recent, { role: 'user', parts: currentParts }];
-
-  for (const model of GEMINI_TEXT_MODELS) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey.trim())}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: systemInstruction }] },
-            contents,
-          }),
-        },
-      );
-      if (!res.ok) continue;
-      const data = (await res.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      };
-      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (!raw) continue;
-      const match = /\[HIGHLIGHT:([a-z-]+)\]/i.exec(raw);
-      const cleanReply = raw.replace(/\[HIGHLIGHT:[a-z-]+\]/gi, '').trim();
-      return {
-        reply: cleanReply,
-        highlight: match?.[1],
-      };
-    } catch {
-      // probar siguiente modelo
-    }
-  }
-  throw new Error('Todos los modelos de Gemini fallaron temporalmente');
+  return (await res.json()) as ServerChatResponse;
 }
 
 export function AiAssistant() {
@@ -475,56 +318,39 @@ export function AiAssistant() {
       { id: `u-${Date.now()}`, role: 'user', text: effectivePrompt, image: imgToSend ?? undefined },
     ]);
 
-    if (ENV_GEMINI_KEY) {
-      setLoading(true);
-      try {
-        // Si el usuario adjuntó una foto y pidió modificar ropa/aspecto/fondo/rostro -> edición generativa con Gemini Image (Nano Banana)
-        if (imgToSend && isImageEditRequest(effectivePrompt)) {
-          const edited = await tryGeminiImageEdit(ENV_GEMINI_KEY, imgToSend, effectivePrompt);
-          if (edited.image) {
-            setMessages((prev) => [
-              ...prev,
-              {
-                id: `a-${Date.now()}`,
-                role: 'assistant',
-                text:
-                  edited.text ||
-                  'Listo, generé la versión editada de tu foto. Podés aplicarla directo a tu CV con los botones de abajo.',
-                generatedImage: edited.image,
-              },
-            ]);
-            setLoading(false);
-            return;
-          }
+    setLoading(true);
+    try {
+      const mode: 'chat' | 'image-edit' =
+        imgToSend && isImageEditRequest(effectivePrompt) ? 'image-edit' : 'chat';
+      const data = await callServerChat({
+        mode,
+        message: effectivePrompt,
+        history: messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
+        image: imgToSend ?? undefined,
+      });
 
-          // No devolver la misma foto sin editar: informar con claridad si el generador de imágenes alcanzó su límite temporal
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `a-${Date.now()}`,
-              role: 'assistant',
-              text: 'En este momento el motor de edición de imágenes está con límite de uso alcanzado y no pudo modificar la ropa o el fondo de la foto. Probá de nuevo más tarde o avisame si querés que analice la foto o te ayude con el texto de tu CV.',
-            },
-          ]);
-          setLoading(false);
-          return;
-        }
-
-        const res = await askGeminiChat(ENV_GEMINI_KEY, messages, effectivePrompt, imgToSend ?? undefined);
-        if (res.highlight) {
+      if (data.reply || data.generatedImage) {
+        if (data.highlight) {
           setTourIndex(null);
-          setHighlightTarget(res.highlight);
+          setHighlightTarget(data.highlight);
         }
         setMessages((prev) => [
           ...prev,
-          { id: `a-${Date.now()}`, role: 'assistant', text: res.reply, highlightTarget: res.highlight },
+          {
+            id: `a-${Date.now()}`,
+            role: 'assistant',
+            text: data.reply || 'Listo, procesé tu consulta.',
+            generatedImage: data.generatedImage,
+            highlightTarget: data.highlight,
+          },
         ]);
         setLoading(false);
         return;
-      } catch {
-        setLoading(false);
       }
+    } catch {
+      // Fallback local si el endpoint no está disponible
     }
+    setLoading(false);
 
     const local = getLocalAnswer(effectivePrompt);
     if (local.highlight) {
