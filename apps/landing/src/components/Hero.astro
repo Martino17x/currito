@@ -1,39 +1,61 @@
 ---
 import { APP_URL } from '../config';
+
+const benefits = [
+  {
+    color: 'violet',
+    icon: '✋',
+    text: 'Editor libre: arrastrá, rotá y superponé secciones, fotos y textos',
+  },
+  {
+    color: 'teal',
+    icon: '🎨',
+    text: 'Más de 50 plantillas y 12 paletas de color listas en 1 clic',
+  },
+  {
+    color: 'pink',
+    icon: '✨',
+    text: 'Asistente IA integrado + 113 tipografías profesionales',
+  },
+  {
+    color: 'amber',
+    icon: '📄',
+    text: 'Exportá a PDF A4 en 1 clic o respaldá en JSON Resume',
+  },
+];
 ---
 
 <section class="hero">
   <div class="container hero__inner">
     <div class="reveal">
-      <span class="eyebrow">Editor de CV · 100 % client-side</span>
+      <span class="eyebrow">Estudio de CV online · 100 % gratis y privado</span>
       <h1 class="hero__title">
-        Tu CV, listo para <em>pasar cualquier filtro.</em>
+        Creá un currículum profesional <em>para destacarte como nunca.</em>
       </h1>
       <p class="hero__sub">
-        Currito crea currículums compatibles con ATS, con vista previa en vivo y export a
-        PDF en una hoja. Todo en tu navegador: sin cuentas, sin servidores, sin subir tus datos a ningún lado.
+        Elegí entre más de 50 diseños modernos compatibles con ATS, personalizá colores, 113 tipografías y mové cada bloque libremente. Todo en tu navegador, sin cuentas ni servidores.
       </p>
       <div class="hero__actions">
-        <a class="btn btn--light" href={APP_URL} target="_blank" rel="noopener">
-          Crear mi CV gratis
+        <a class="btn btn--primary" href={APP_URL} target="_blank" rel="noopener">
+          Crear mi propio currículum
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </a>
-        <a class="btn btn--outline-light" href="/plantillas">Ver plantillas</a>
+        <a class="btn btn--ghost" href="/plantillas">Explorar plantillas</a>
       </div>
       <div class="hero__trust">
         <span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 6 9 17l-5-5" />
           </svg>
-          Open source · MIT
+          Sin registro
         </span>
         <span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 6 9 17l-5-5" />
           </svg>
-          Sin registro
+          Modo oscuro y claro
         </span>
         <span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -45,44 +67,52 @@ import { APP_URL } from '../config';
     </div>
 
     <div class="mock reveal">
-      <div class="mock__window">
-        <div class="mock__bar">
-          <span class="mock__dot"></span>
-          <span class="mock__dot"></span>
-          <span class="mock__dot"></span>
-          <span class="mock__url">currito · tu CV</span>
-        </div>
-        <div class="mock__body">
-          <div class="mock__sidebar">
-            <div class="mock__avatar">SH</div>
-            <div>
-              <p class="mock__side-label">Contacto</p>
-              <div class="mock__side-line"></div>
-              <div class="mock__side-line mock__side-line--accent"></div>
-              <div class="mock__side-line"></div>
-            </div>
-            <div>
-              <p class="mock__side-label">Skills</p>
-              <div class="mock__side-line"></div>
-              <div class="mock__side-line mock__side-line--accent"></div>
-            </div>
+      <div class="hero-device">
+        <div class="hero-device__topbar">
+          <div class="hero-device__dots">
+            <span></span><span></span><span></span>
           </div>
-          <div class="mock__main">
-            <div>
-              <p class="mock__name">Sofía Herrera</p>
-              <p class="mock__role">Desarrolladora Frontend</p>
-            </div>
-            <div>
-              <p class="mock__sec-label">Experiencia</p>
-              <div class="mock__line mock__line--w85"></div>
-              <div class="mock__line mock__line--w70"></div>
-              <div class="mock__line mock__line--w55"></div>
-              <div class="mock__line mock__line--w70 mock__line--accent"></div>
-            </div>
-            <div>
-              <p class="mock__sec-label">Educación</p>
-              <div class="mock__line mock__line--w70"></div>
-              <div class="mock__line mock__line--w55"></div>
+          <span>Currito Studio · Diseño libre</span>
+          <span>A4 · PDF</span>
+        </div>
+        <div class="hero-device__screen">
+          <div class="hero-device__rail" aria-hidden="true">
+            <span class="hero-device__rail-item hero-device__rail-item--active">⊞</span>
+            <span class="hero-device__rail-item">T</span>
+            <span class="hero-device__rail-item">◐</span>
+            <span class="hero-device__rail-item">✦</span>
+          </div>
+          <div class="hero-device__canvas">
+            <div class="hero-cv">
+              <div class="hero-cv__side">
+                <div class="hero-cv__photo">SH</div>
+                <div class="hero-cv__name">Sofía Herrera</div>
+                <div class="hero-cv__role">Product Designer</div>
+                <span class="hero-cv__pill">Contacto</span>
+                <div class="hero-cv__bar" style="width:90%"></div>
+                <div class="hero-cv__bar" style="width:72%"></div>
+                <span class="hero-cv__pill">Skills</span>
+                <div class="hero-cv__bar" style="width:84%"></div>
+                <div class="hero-cv__bar" style="width:65%"></div>
+              </div>
+              <div class="hero-cv__main">
+                <div>
+                  <span class="hero-cv__sec-pill">Perfil</span>
+                  <div class="hero-cv__line" style="width:95%"></div>
+                  <div class="hero-cv__line" style="width:82%"></div>
+                </div>
+                <div>
+                  <span class="hero-cv__sec-pill" style="background:#ccfbf1; color:#0f766e;">Experiencia</span>
+                  <div class="hero-cv__line" style="width:88%"></div>
+                  <div class="hero-cv__line hero-cv__line--accent"></div>
+                  <div class="hero-cv__line" style="width:78%"></div>
+                </div>
+                <div>
+                  <span class="hero-cv__sec-pill" style="background:#fce7f3; color:#9d174d;">Educación</span>
+                  <div class="hero-cv__line" style="width:80%"></div>
+                  <div class="hero-cv__line" style="width:60%"></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -92,22 +122,38 @@ import { APP_URL } from '../config';
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 6 9 17l-5-5" />
         </svg>
-        ATS 96/100
+        ATS 98/100
       </div>
       <div class="mock__chip mock__chip--pdf">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <path d="M14 2v6h6M9 15h6M9 11h2" />
         </svg>
-        PDF · 1 hoja
+        113 tipografías
       </div>
       <div class="mock__chip mock__chip--json">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />
+          <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" />
         </svg>
-        JSON Resume
+        Asistente IA
       </div>
     </div>
   </div>
 </section>
 
+<section class="benefit-strip" aria-label="Ventajas principales">
+  <div class="container">
+    <div class="benefit-strip__grid">
+      {
+        benefits.map((b) => (
+          <div class="benefit-item reveal">
+            <span class={`benefit-item__icon benefit-item__icon--${b.color}`} aria-hidden="true">
+              {b.icon}
+            </span>
+            <p class="benefit-item__text">{b.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

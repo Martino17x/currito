@@ -1,34 +1,40 @@
 ---
 const features = [
   {
-    tag: 'ATS',
+    tag: 'Diseño libre',
+    tone: 'violet',
+    title: 'Mové, rotá y superponé todo',
+    body: 'Seleccioná cualquier sección, foto o bloque de contacto para moverlo, cambiarle tamaño, rotarlo o interponer texto e imágenes por capas.',
+  },
+  {
+    tag: 'Colores y estilo',
+    tone: 'rose',
+    title: 'Paletas editoriales en 1 clic',
+    body: 'Cambiá la organización completa del CV: arco lateral derecho, franja salvia, píldoras a color, óvalo orgánico y 6 selectores manuales.',
+  },
+  {
+    tag: 'Tipografía',
+    tone: 'blue',
+    title: '113 fuentes + zoom de texto A− / A+',
+    body: 'Buscá entre más de 100 fuentes (clásicas ATS, editoriales, creativas y tech) y ajustá el tamaño global o de cada bloque individual.',
+  },
+  {
+    tag: 'ATS-Ready',
+    tone: 'teal',
     title: 'Pasa el filtro de las máquinas',
-    body: 'Texto 100 % seleccionable, sin tablas ni gráficos que rompan el parseo. Tu CV llega entero a la persona, no a una papelera virtual.',
+    body: 'Validador ATS integrado y texto 100 % seleccionable para que tu CV llegue completo a reclutadores y sistemas de selección.',
   },
   {
     tag: 'Privacidad',
-    title: 'Tus datos, solo tuyos',
-    body: 'Todo se guarda en tu navegador. Sin cuentas, sin servidores, sin nube. Cerrás la pestaña y no queda rastro en ningún lado.',
+    tone: 'emerald',
+    title: 'Tus datos nunca salen de tu PC',
+    body: 'Sin registro, sin cuentas y sin nube obligatoria. Guardado automático local con respaldo e importación en JSON.',
   },
   {
-    tag: 'PDF',
-    title: 'PDF perfecto, a una hoja',
-    body: 'Vista previa en vivo con detección de desbordes. Si el contenido supera la página, lo ves al instante y lo corregís antes de exportar.',
-  },
-  {
-    tag: 'Personalización',
-    title: 'Ajustalo hasta el detalle',
-    body: 'Cinco plantillas, tipografía, color de acento, espaciado y columnas de 1 o 2. Tu CV, con tu impronta, sin pelearte con el formato.',
-  },
-  {
-    tag: 'Orden',
-    title: 'Secciones a tu manera',
-    body: 'Reordená tus secciones con drag & drop directo en la vista previa. Contá tu historia en el orden que te conviene.',
-  },
-  {
-    tag: 'Export',
-    title: 'El formato que te piden',
-    body: 'PDF listo para mandar y JSON estándar (JSON Resume) para portales de empleo y sistemas ATS.',
+    tag: 'Asistente IA',
+    tone: 'amber',
+    title: 'Guía paso a paso y consejos en vivo',
+    body: 'Consultale cómo mejorar tu resumen, redactar logros medibles o adaptar tu perfil a cada puesto directamente dentro del editor.',
   },
 ];
 ---
@@ -37,17 +43,16 @@ const features = [
   <div class="container">
     <div class="section-head">
       <span class="eyebrow reveal">Por qué Currito</span>
-      <h2 class="reveal">Todo lo que necesitás para que tu CV destaque</h2>
+      <h2 class="reveal">Todo el poder de un estudio de diseño, pensado para CVs</h2>
       <p class="reveal">
-        No es solo un editor de texto con plantillas. Es una herramienta pensada para que tu CV
-        sobreviva al filtro automático y le guste a la persona que lo lee.
+        Combiná la libertad visual de un editor moderno con la estructura limpia que exigen los filtros ATS.
       </p>
     </div>
     <div class="features">
       {
         features.map((f) => (
           <article class="feature reveal">
-            <p class="feature__tag">{f.tag}</p>
+            <span class={`feature__tag feature__tag--${f.tone}`}>{f.tag}</span>
             <h3>{f.title}</h3>
             <p>{f.body}</p>
           </article>
@@ -56,4 +61,3 @@ const features = [
     </div>
   </div>
 </section>
-

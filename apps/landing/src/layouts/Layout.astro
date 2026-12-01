@@ -27,7 +27,7 @@ const OG_IMAGE = '/og-image.png';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0f766e" />
+    <meta name="theme-color" content="#7c3aed" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={SITE + Astro.url.pathname} />
 
@@ -48,6 +48,15 @@ const OG_IMAGE = '/og-image.png';
     <meta name="twitter:image" content={SITE + OG_IMAGE} />
 
     <title>{siteTitle}</title>
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('currito-landing-theme');
+          var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
     <ClientRouter />
   </head>
   <body>
@@ -58,8 +67,39 @@ const OG_IMAGE = '/og-image.png';
     <Footer />
 
     <script>
-      // Menú mobile + scroll-reveal, re-inicializados en cada navegación
-      // (patrón oficial de Astro para View Transitions).
+      function applySavedTheme() {
+        try {
+          const saved = localStorage.getItem('currito-landing-theme');
+          const theme =
+            saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch {
+          /* noop */
+        }
+      }
+
+      function initThemeToggle() {
+        const btn = document.querySelector('[data-theme-toggle]');
+        if (!btn) return;
+        const syncLabel = () => {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          btn.setAttribute('aria-pressed', String(isDark));
+          btn.setAttribute('title', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+        };
+        syncLabel();
+        btn.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('currito-landing-theme', next);
+          } catch {
+            /* noop */
+          }
+          syncLabel();
+        });
+      }
+
       function initNav() {
         const toggle = document.querySelector('[data-nav-toggle]');
         const nav = document.querySelector('[data-nav]');
@@ -92,18 +132,20 @@ const OG_IMAGE = '/og-image.png';
               }
             });
           },
-          { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+          { threshold: 0.08, rootMargin: '0px 0px -4% 0px' }
         );
         els.forEach((el) => io.observe(el));
       }
 
       function init() {
+        applySavedTheme();
+        initThemeToggle();
         initNav();
         initReveal();
       }
 
+      document.addEventListener('astro:after-swap', applySavedTheme);
       document.addEventListener('astro:page-load', init);
     </script>
   </body>
 </html>
-

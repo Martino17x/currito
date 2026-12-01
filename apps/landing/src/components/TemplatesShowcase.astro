@@ -1,30 +1,145 @@
 ---
-const badges = ['Moderna', 'Clásica', 'Mínima', 'Ejecutiva', 'Creativa', '1 o 2 columnas'];
+import { APP_URL } from '../config';
+
+const badges = [
+  'Salvia Franja Lateral',
+  'Grafito Arco Derecho',
+  'Lila Pastel Cápsulas',
+  'Azul Acero Píldoras',
+  'Académica APA 7',
+  '1 o 2 columnas',
+];
 ---
 
 <section class="section section--soft">
   <div class="container">
     <div class="showcase">
-      <div class="showcase__frame reveal">
-        <img src="/screenshots/cv-martino.png" alt="Vista previa de un CV creado con Currito (plantilla Moderna)" loading="lazy" />
+      <div class="showcase-mosaic reveal">
+        <!-- Mini 1: Salvia Franja Lateral -->
+        <div class="mini-cv-card">
+          <div class="mini-cv-card__preview" style="grid-template-columns: 38% 62%; background:#fff;">
+            <div style="background:#f3f4f4; border-left:5px solid #98a6a8; padding:10px 8px; display:flex; flex-direction:column; gap:7px;">
+              <div style="height:44px; background:#cbd5e1; border-radius:3px;"></div>
+              <div style="height:5px; width:65%; background:#111827; border-radius:99px;"></div>
+              <div style="height:4px; width:90%; background:#cbd5e1; border-radius:99px;"></div>
+              <div style="height:4px; width:75%; background:#cbd5e1; border-radius:99px;"></div>
+            </div>
+            <div style="display:flex; flex-direction:column;">
+              <div style="background:#98a6a8; padding:10px; color:#fff;">
+                <div style="height:7px; width:78%; background:#fff; border-radius:99px; margin-bottom:5px;"></div>
+                <div style="height:4px; width:55%; background:rgba(255,255,255,0.75); border-radius:99px;"></div>
+              </div>
+              <div style="padding:10px; display:flex; flex-direction:column; gap:6px;">
+                <div style="height:5px; width:55%; background:#111827; border-radius:99px;"></div>
+                <div style="height:4px; width:95%; background:#e2e8f0; border-radius:99px;"></div>
+                <div style="height:4px; width:82%; background:#e2e8f0; border-radius:99px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mini-cv-card__foot">
+            <span>Salvia Franja</span>
+            <span class="mini-cv-card__dots">
+              <span style="background:#98a6a8"></span>
+              <span style="background:#f3f4f4"></span>
+              <span style="background:#111827"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Mini 2: Grafito Arco Derecho -->
+        <div class="mini-cv-card">
+          <div class="mini-cv-card__preview" style="grid-template-columns: 64% 36%; background:#fff; padding:8px; gap:8px;">
+            <div style="padding:6px 4px; display:flex; flex-direction:column; gap:7px;">
+              <div style="height:8px; width:85%; background:#2d3e4e; border-radius:99px;"></div>
+              <div style="height:4px; width:62%; background:#64748b; border-radius:99px;"></div>
+              <div style="height:4px; width:95%; background:#e2e8f0; border-radius:99px; margin-top:6px;"></div>
+              <div style="height:4px; width:88%; background:#e2e8f0; border-radius:99px;"></div>
+              <div style="height:4px; width:75%; background:#e2e8f0; border-radius:99px;"></div>
+            </div>
+            <div style="background:#2f404f; border-radius:99px 99px 8px 8px; padding:10px 7px; display:flex; flex-direction:column; align-items:center; gap:7px;">
+              <div style="width:34px; height:34px; border-radius:50%; background:#94a3b8; border:2px solid #fff;"></div>
+              <div style="height:4px; width:80%; background:rgba(255,255,255,0.6); border-radius:99px;"></div>
+              <div style="height:4px; width:70%; background:rgba(255,255,255,0.35); border-radius:99px;"></div>
+            </div>
+          </div>
+          <div class="mini-cv-card__foot">
+            <span>Grafito Arco</span>
+            <span class="mini-cv-card__dots">
+              <span style="background:#2f404f"></span>
+              <span style="background:#64748b"></span>
+              <span style="background:#ffffff"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Mini 3: Lila Pastel Cápsulas -->
+        <div class="mini-cv-card">
+          <div class="mini-cv-card__preview" style="grid-template-columns: 38% 62%; background:#fff;">
+            <div style="background:#e5dfee; padding:10px 7px; display:flex; flex-direction:column; align-items:center; gap:7px;">
+              <div style="width:34px; height:34px; border-radius:50%; background:#a78bfa; border:2px solid #fff;"></div>
+              <div style="height:9px; width:85%; background:#fff; border-radius:99px;"></div>
+              <div style="height:4px; width:78%; background:#c4b5fd; border-radius:99px;"></div>
+            </div>
+            <div style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+              <div style="height:7px; width:72%; background:#3b2f4a; border-radius:99px;"></div>
+              <div style="height:10px; width:56%; background:#ede9fe; border-radius:99px;"></div>
+              <div style="height:4px; width:92%; background:#e2e8f0; border-radius:99px;"></div>
+              <div style="height:4px; width:76%; background:#e2e8f0; border-radius:99px;"></div>
+            </div>
+          </div>
+          <div class="mini-cv-card__foot">
+            <span>Lila Cápsulas</span>
+            <span class="mini-cv-card__dots">
+              <span style="background:#e5dfee"></span>
+              <span style="background:#7c6599"></span>
+              <span style="background:#3b2f4a"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Mini 4: Azul Acero Píldoras -->
+        <div class="mini-cv-card">
+          <div class="mini-cv-card__preview" style="grid-template-rows: 34% 66%; background:#fff;">
+            <div style="background:#1f4e79; padding:10px; display:flex; align-items:center; gap:8px;">
+              <div style="width:30px; height:30px; border-radius:50%; background:#93c5fd; border:2px solid #fff; flex-shrink:0;"></div>
+              <div style="flex:1;">
+                <div style="height:6px; width:80%; background:#fff; border-radius:99px; margin-bottom:4px;"></div>
+                <div style="height:4px; width:55%; background:rgba(255,255,255,0.65); border-radius:99px;"></div>
+              </div>
+            </div>
+            <div style="padding:10px; display:flex; flex-direction:column; gap:6px;">
+              <div style="height:10px; width:52%; background:#1f4e79; border-radius:99px;"></div>
+              <div style="height:4px; width:94%; background:#e2e8f0; border-radius:99px;"></div>
+              <div style="height:4px; width:80%; background:#e2e8f0; border-radius:99px;"></div>
+            </div>
+          </div>
+          <div class="mini-cv-card__foot">
+            <span>Azul Píldoras</span>
+            <span class="mini-cv-card__dots">
+              <span style="background:#1f4e79"></span>
+              <span style="background:#2e75b6"></span>
+              <span style="background:#e3eef8"></span>
+            </span>
+          </div>
+        </div>
       </div>
+
       <div class="reveal">
-        <span class="eyebrow">Plantillas</span>
-        <h2 style="font-size: clamp(28px, 4vw, 40px); margin: 16px 0 14px;">
-          Profesionales, limpias y que entran en una hoja
+        <span class="eyebrow">Catálogo de 50+ plantillas</span>
+        <h2 style="font-size: clamp(26px, 3.6vw, 38px); margin: 14px 0 12px;">
+          Estilos vibrantes, modernos y listos para imprimir en A4
         </h2>
-        <p style="color: var(--ink-500); font-size: 17px; margin-bottom: 22px;">
-          Cada plantilla se diseñó con un solo objetivo: que el contenido quepa bien y se lea rápido.
-          Probá la que va con tu perfil y cambiá la que quieras cuando quieras.
+        <p style="color: var(--ink-500); font-size: 16px; margin-bottom: 18px;">
+          Desde perfiles tech, diseño y marketing hasta medicina, finanzas, derecho o primer empleo. Cambiá de paleta y plantilla en cualquier momento sin reescribir nada.
         </p>
         <div class="tpl-badges">
           {badges.map((b) => <span class="tpl-badge">{b}</span>)}
         </div>
-        <div style="margin-top: 30px;">
-          <a class="btn btn--primary" href="/plantillas">Ver todas las plantillas</a>
+        <div style="margin-top: 24px; display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn--primary" href={APP_URL} target="_blank" rel="noopener">Abrir editor ahora</a>
+          <a class="btn btn--ghost" href="/plantillas">Ver galería</a>
         </div>
       </div>
     </div>
   </div>
 </section>
-

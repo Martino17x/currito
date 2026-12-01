@@ -5,28 +5,53 @@ import CTA from '../components/CTA.astro';
 const templates = [
   {
     name: 'Moderna',
-    desc: 'La más equilibrada: sidebar con contacto y skills, contenido a la derecha. Ideal para la mayoría de los perfiles.',
+    desc: 'La más equilibrada: encabezados claros y barra de acento. Ideal para la mayoría de los perfiles profesionales.',
     shot: '/screenshots/cv-martino.png',
     kind: 'image',
   },
   {
+    name: 'Lateral (Estilo Canva Split)',
+    desc: 'Dos paneles diferenciados: foto, educación, cursos y contacto en columna lateral izquierda; bloque de color y experiencia/proyectos a la derecha.',
+    kind: 'executive',
+  },
+  {
+    name: 'Académica (Normas APA 7.ª ed.)',
+    desc: 'Estándar científico y docente con Times New Roman / Garamond, jerarquía formal y sangría francesa en publicaciones.',
+    kind: 'classic',
+  },
+  {
+    name: 'Tech / Developer',
+    desc: 'Pensada para ingeniería de software y datos: acento lateral técnico, subtítulo monoespaciado y bloques de stack por categoría.',
+    kind: 'creative',
+  },
+  {
+    name: 'Cronológica (Timeline)',
+    desc: 'Línea de tiempo vertical con nodos en cada puesto o rotación clínica. Ideal para salud, enfermería y trayectorias progresivas.',
+    kind: 'minimal',
+  },
+  {
+    name: 'Compacta Pro',
+    desc: 'Máxima densidad en una sola hoja A4 para ingenieros, operaciones, logística y perfiles con amplia trayectoria.',
+    kind: 'classic',
+  },
+  {
     name: 'Clásica',
-    desc: 'Estructura tradicional y sobria, con encabezado centrado. Perfecta para rubros conservadores.',
+    desc: 'Estructura tradicional y sobria, con encabezado centrado. Perfecta para rubros conservadores, legales y contables.',
     kind: 'classic',
   },
   {
     name: 'Mínima',
-    desc: 'Lo esencial, sin distracciones. Tipografía grande y mucho aire: destaca el contenido.',
+    desc: 'Lo esencial, sin distracciones. Tipografía limpia y mucho aire: destaca el contenido.',
     kind: 'minimal',
   },
   {
     name: 'Ejecutiva',
-    desc: 'Banda oscura de encabezado y dos columnas internas. Transmite jerarquía y seniority.',
+    desc: 'Doble filete institucional y acento vertical en secciones. Transmite jerarquía, dirección y seniority.',
     kind: 'executive',
   },
   {
     name: 'Creativa',
-    desc: 'Bloque de acento a color y grilla dinámica. Para perfiles de diseño y marketing.',
+    desc: 'Bloque de acento a color en cabecera y contraste moderno. Para perfiles de diseño UX/UI, growth y marketing.',
     kind: 'creative',
   },
 ];
